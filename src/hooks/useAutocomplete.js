@@ -1,19 +1,33 @@
 import { useMemo, useState } from 'react';
 
+// A single letter would match half of the list anywhere inside a name,
+// so "contains" matching only starts from 2 characters.
+const MIN_INNER_LENGTH = 2;
+
 // All state and logic of the autocomplete lives here, UI-agnostic.
 export function useAutocomplete(options) {
   const [value, setValue] = useState('');
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
 
-  // Case-sensitive prefix matches ("n" matches nothing, "N" matches Naperville...)
-  const matches = useMemo(
-    () => (value ? options.filter((option) => option.startsWith(value)) : []),
-    [options, value]
-  );
+  // Case-sensitive matching. Names that START with the input come first
+  // ("N" -> Naperville), then names that merely CONTAIN it
+  // ("Franci" -> San Francisco).
+  const matches = useMemo(() => {
+    if (!value) return [];
+    const prefix = options.filter((option) => option.startsWith(value));
+    const inner =
+      value.length >= MIN_INNER_LENGTH
+        ? options.filter(
+            (option) => !option.startsWith(value) && option.includes(value)
+          )
+        : [];
+    return [...prefix, ...inner];
+  }, [options, value]);
 
   const suggestion = matches[active] ?? '';
-  const ghost = suggestion.slice(value.length);
+  // Inline ghost text only makes sense for prefix matches
+  const ghost = suggestion.startsWith(value) ? suggestion.slice(value.length) : '';
   const isExact = options.includes(value);
 
   let status = '';
@@ -48,7 +62,7 @@ export function useAutocomplete(options) {
       }
       case 'Tab':
       case 'Enter':
-        if (ghost) {
+        if (suggestion && suggestion !== value && (showList || ghost)) {
           e.preventDefault();
           accept(suggestion);
         }

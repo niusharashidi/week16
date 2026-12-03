@@ -11,7 +11,10 @@ const SuggestionsList = ({ suggestions, query, activeIndex, onSelect }) => {
   return (
     <div className="suggestions">
       <ul id="suggestions-list" role="listbox">
-        {suggestions.map((city, i) => (
+        {suggestions.map((city, i) => {
+          const start = city.indexOf(query);
+          const end = start + query.length;
+          return (
           <li
             key={city}
             id={`suggestion-${i}`}
@@ -25,10 +28,12 @@ const SuggestionsList = ({ suggestions, query, activeIndex, onSelect }) => {
               onSelect(city);
             }}
           >
-            <b>{city.slice(0, query.length)}</b>
-            {city.slice(query.length)}
+            {city.slice(0, start)}
+            <b>{city.slice(start, end)}</b>
+            {city.slice(end)}
           </li>
-        ))}
+          );
+        })}
       </ul>
       <div className="suggestions-footer">
         ↑ ↓ برای حرکت · Tab یا Enter برای انتخاب · Esc برای بستن

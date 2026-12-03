@@ -44,7 +44,7 @@ The app should now be running at http://localhost:xxxx.
 ## Usage
 
 1. Start typing the name of a city in the input field.
-2. The closest match is shown inline as grey text after your caret (matching is **case-sensitive**: `N` suggests *Naperville*, `n` suggests nothing).
+2. The closest match is shown inline as grey text after your caret (matching is **case-sensitive**: `N` suggests *Naperville*, `n` suggests nothing). Names that merely contain your input are also found, e.g. `Franci` finds *San Francisco* (listed in the dropdown after the names that start with it).
 3. Press `Tab`, `Enter` or `→` to accept the inline suggestion.
 4. Use `↑` / `↓` to browse all matching cities in the dropdown, click one to autofill, `Esc` to close it.
 5. The border turns green for a valid city and red when no city matches.
